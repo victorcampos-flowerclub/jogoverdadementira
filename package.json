@@ -1,0 +1,15 @@
+{
+  "name": "jogo-verdade-ou-mentira",
+  "version": "1.0.0",
+  "description": "Jogo de Verdade ou Mentira com IA — selecione um tema, adicione jogadores e dispute quem chega a 1000 pontos primeiro.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.68.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  }
+}
