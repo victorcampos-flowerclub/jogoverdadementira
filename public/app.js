@@ -40,6 +40,7 @@ const state = {
   current: null,
   answered: false,
   fetching: false,
+  source: null,
 };
 
 // ======= Elementos =======
@@ -148,6 +149,11 @@ async function fetchStatements(count) {
     throw new Error(data.error || "Falha ao gerar afirmações.");
   }
   const data = await res.json();
+  if (data.source) {
+    state.source = data.source;
+    const badge = $("demoBadge");
+    if (badge) badge.hidden = data.source !== "demo";
+  }
   return data.statements || [];
 }
 
@@ -156,12 +162,18 @@ async function refillQueue() {
   state.fetching = true;
   try {
     const fresh = await fetchStatements(BATCH_SIZE);
+    let added = 0;
     for (const s of fresh) {
       const key = s.text.toLowerCase();
       if (!state.used.includes(key)) {
         state.queue.push(s);
         state.used.push(key);
+        added++;
       }
+    }
+    // Banco pequeno esgotado (ex.: modo demo): permite repetir para não travar.
+    if (added === 0 && state.queue.length === 0 && fresh.length) {
+      state.queue.push(...fresh);
     }
   } catch (err) {
     toast(err.message);

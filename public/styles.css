@@ -23,6 +23,11 @@
   box-sizing: border-box;
 }
 
+/* O atributo [hidden] precisa vencer regras de classe como .actions{display:grid} */
+[hidden] {
+  display: none !important;
+}
+
 html,
 body {
   margin: 0;
@@ -483,6 +488,19 @@ body {
 .badge--theme {
   color: var(--brand-2);
   border-color: rgba(124, 108, 255, 0.4);
+}
+.stage__top-right {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.badge--demo {
+  color: var(--gold);
+  border-color: rgba(245, 196, 81, 0.4);
+  background: rgba(245, 196, 81, 0.08);
+}
+.badge--demo[hidden] {
+  display: none;
 }
 
 .turn {

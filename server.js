@@ -3,6 +3,7 @@ import express from "express";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import Anthropic from "@anthropic-ai/sdk";
+import { getFallbackStatements } from "./data/fallback.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -72,10 +73,12 @@ app.post("/api/statements", async (req, res) => {
   if (!theme) {
     return res.status(400).json({ error: "Tema é obrigatório." });
   }
+
+  // Sem chave: roda em modo demonstração com o banco interno.
   if (!hasKey) {
-    return res.status(500).json({
-      error:
-        "ANTHROPIC_API_KEY não configurada. Defina a variável de ambiente e reinicie o servidor.",
+    return res.json({
+      statements: getFallbackStatements(theme, count, avoid),
+      source: "demo",
     });
   }
 
@@ -103,15 +106,14 @@ app.post("/api/statements", async (req, res) => {
         explanation: (s.explanation || "").trim(),
       }));
 
-    res.json({ statements });
+    if (!statements.length) throw new Error("Nenhuma afirmação retornada.");
+    res.json({ statements, source: "ai" });
   } catch (err) {
-    console.error("Erro ao gerar afirmações:", err?.message || err);
-    const status = err?.status || 500;
-    res.status(status).json({
-      error:
-        status === 401
-          ? "Chave da API inválida. Verifique ANTHROPIC_API_KEY."
-          : "Não foi possível gerar as afirmações. Tente novamente.",
+    console.error("Erro ao gerar afirmações (usando modo demonstração):", err?.message || err);
+    // Fallback: mantém o jogo rodando mesmo se a API falhar.
+    res.json({
+      statements: getFallbackStatements(theme, count, avoid),
+      source: "demo",
     });
   }
 });
